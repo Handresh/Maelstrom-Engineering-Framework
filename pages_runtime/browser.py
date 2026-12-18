@@ -1,9 +1,9 @@
 """Entrada para el motor Python ejecutado en un worker del navegador."""
 
-import base64
 import json
 
 from .gas import DEMO, InputError, calculate
+from .report import render_tex
 
 
 def respond(action, encoded_inputs):
@@ -13,8 +13,6 @@ def respond(action, encoded_inputs):
         result = calculate(json.loads(encoded_inputs))
     except InputError as exc:
         return json.dumps({"error": str(exc)})
-    if action == "report":
-        from .report import generate_pdf
-
-        result = base64.b64encode(generate_pdf(result)).decode("ascii")
+    if action == "tex":
+        result = render_tex(result)
     return json.dumps({"result": result}, allow_nan=False)

@@ -70,7 +70,10 @@
       <section class="panel results" aria-labelledby="results-title">
         <div class="panel-header">
           <h2 id="results-title">Resultados</h2>
-          <button id="download" class="secondary" type="button" disabled><span aria-hidden="true">↓</span> Descargar PDF</button>
+          <div class="report-actions">
+            <button id="download-tex" class="secondary" type="button" disabled>Descargar .tex</button>
+            <button id="download" class="secondary" type="button" disabled>Descargar PDF</button>
+          </div>
         </div>
         <p id="status" class="status" role="status">Cargando el ejemplo inicial…</p>
         <div id="result-content" hidden>

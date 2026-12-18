@@ -3,8 +3,10 @@ import threading
 import unittest
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from unittest.mock import patch
 
 from maelstrom.__main__ import Handler
+from maelstrom.latex import LatexError
 
 
 class AppTests(unittest.TestCase):
@@ -27,7 +29,7 @@ class AppTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_form_calculation_and_pdf(self):
+    def test_form_calculation_tex_and_pdf_share_the_source(self):
         status, _, page = self.request("GET", "/")
         self.assertEqual(status, 200)
         self.assertIn(b'<form id="scenario-form">', page)
@@ -37,12 +39,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(status, 200)
         result = json.loads(response)
         self.assertGreater(result["principal"]["inlet_bar_abs"], result["branch"]["outlet_bar_abs"])
-        status, headers, pdf = self.request("POST", "/api/report", payload)
+        status, headers, source = self.request("POST", "/api/tex", payload)
+        self.assertEqual(status, 200)
+        self.assertIn("memoria-gas-revision.tex", headers["Content-Disposition"])
+        tex = source.decode("utf-8")
+        self.assertIn(r"\documentclass", tex)
+        self.assertIn("10,46 & 9,89", tex)
+        self.assertNotIn("@@", tex)
+        with patch("maelstrom.__main__.compile_pdf", return_value=b"%PDF-1.5\n%%EOF") as compile_pdf:
+            status, headers, pdf = self.request("POST", "/api/report", payload)
+        compile_pdf.assert_called_once_with(tex)
         self.assertEqual(status, 200)
         self.assertEqual(headers["Content-Type"], "application/pdf")
         self.assertIn("memoria-gas-revision.pdf", headers["Content-Disposition"])
         self.assertTrue(pdf.startswith(b"%PDF-"))
         self.assertTrue(pdf.rstrip().endswith(b"%%EOF"))
+
+    def test_pdf_compiler_error_returns_actionable_message(self):
+        _, _, payload = self.request("GET", "/api/demo")
+        with patch("maelstrom.__main__.compile_pdf", side_effect=LatexError("Descarga el .tex.")):
+            status, _, response = self.request("POST", "/api/report", payload)
+        self.assertEqual(status, 503)
+        self.assertIn(".tex", json.loads(response)["error"])
 
     def test_invalid_report_rejected(self):
         status, headers, response = self.request("POST", "/api/report", b"{}")

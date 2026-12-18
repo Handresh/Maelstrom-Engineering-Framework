@@ -22,12 +22,11 @@ def build_pages(destination):
     )
     for file in ("styles.css", "app.js"):
         copyfile(web / file, destination / file)
-    for file in ("pages.js", "pages-worker.js"):
+    for file in ("pages.js", "pages-worker.js", "latex.js", "latex-worker.js"):
         copyfile(ROOT / "pages_runtime" / file, destination / file)
-    for file in ("__init__.py", "gas.py", "report.py"):
+    for file in ("__init__.py", "gas.py", "report.py", "memoria.tex"):
         copyfile(ROOT / "maelstrom" / file, python_destination / file)
     copyfile(ROOT / "pages_runtime" / "browser.py", python_destination / "browser.py")
-    copyfile(ROOT / "requirements.txt", python_destination / "reportlab-version.txt")
 
 
 if __name__ == "__main__":

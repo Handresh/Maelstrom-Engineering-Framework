@@ -6,7 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 
 from .gas import DEMO, InputError, calculate
-from .report import generate_pdf
+from .latex import LatexError, compile_pdf
+from .report import render_tex
 
 
 STATIC = {
@@ -57,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._check_host():
             return
-        if self.path not in {"/api/calculate", "/api/report"}:
+        if self.path not in {"/api/calculate", "/api/tex", "/api/report"}:
             self._json({"error": "Recurso no encontrado."}, 404)
             return
         if self.headers.get_content_type() != "application/json":
@@ -78,10 +79,20 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             self._json({"error": "No se pudieron leer los datos JSON."}, 400)
             return
-        if self.path == "/api/report":
-            self._send(generate_pdf(result), "application/pdf", filename="memoria-gas-revision.pdf")
-        else:
+        if self.path == "/api/calculate":
             self._json(result)
+            return
+        source = render_tex(result)
+        if self.path == "/api/tex":
+            self._send(source.encode("utf-8"), "application/x-tex; charset=utf-8",
+                       filename="memoria-gas-revision.tex")
+            return
+        try:
+            pdf = compile_pdf(source)
+        except LatexError as exc:
+            self._json({"error": str(exc)}, 503)
+            return
+        self._send(pdf, "application/pdf", filename="memoria-gas-revision.pdf")
 
 
 def main():
