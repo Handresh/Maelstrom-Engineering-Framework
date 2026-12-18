@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123a31">
+  <title>Cálculo de cañerías de gas · Maelstrom Engineering</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Maelstrom <strong>Engineering</strong></span></div>
+      <span class="stage"><span aria-hidden="true"></span> Piloto interno</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <h1>Cálculo de cañerías de gas</h1>
+      <p>Calcula la presión, el caudal y la velocidad en una matriz y su ramal.</p>
+    </div>
+    <div class="workspace">
+      <section class="panel scenario" aria-labelledby="scenario-title">
+        <div class="panel-header">
+          <h2 id="scenario-title">Datos del escenario</h2>
+          <button id="load-demo" class="button-link" type="button" disabled>Cargar ejemplo</button>
+        </div>
+        <form id="scenario-form">
+          <fieldset>
+            <legend>Matriz y ramal</legend>
+            <div class="geometry-grid">
+              <span></span><span class="column-heading">Matriz</span><span class="column-heading">Ramal</span>
+              <span class="row-heading">Potencia <small>kW</small></span>
+              <input aria-label="Potencia de la matriz en kW" name="principal_kw" type="number" inputmode="decimal" step="any" required>
+              <input aria-label="Potencia del ramal en kW" name="branch_kw" type="number" inputmode="decimal" step="any" required>
+              <span class="row-heading">Diámetro interior <small>mm</small></span>
+              <input aria-label="Diámetro interior de la matriz en mm" name="principal_diameter_mm" type="number" inputmode="decimal" step="any" required>
+              <input aria-label="Diámetro interior del ramal en mm" name="branch_diameter_mm" type="number" inputmode="decimal" step="any" required>
+              <span class="row-heading">Longitud <small>m</small></span>
+              <input aria-label="Longitud de la matriz en metros" name="principal_length_m" type="number" inputmode="decimal" step="any" required>
+              <input aria-label="Longitud del ramal en metros" name="branch_length_m" type="number" inputmode="decimal" step="any" required>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Condiciones de cálculo</legend>
+            <div class="conditions-grid">
+              <label>Presión intermedia <span class="field"><input name="intermediate_barg" type="number" inputmode="decimal" step="any" min="0" required><small>bar(g)</small></span></label>
+              <label>Umbral de velocidad <span class="field"><input name="velocity_limit_ms" type="number" inputmode="decimal" step="any" required><small>m/s</small></span></label>
+            </div>
+          </fieldset>
+          <details id="gas-properties">
+            <summary>Propiedades del gas y ambiente</summary>
+            <div class="conditions-grid properties">
+              <label>Presión atmosférica <span class="field"><input name="atmospheric_bar" type="number" inputmode="decimal" step="any" required><small>bar</small></span></label>
+              <label>Temperatura <span class="field"><input name="temperature_k" type="number" inputmode="decimal" step="any" required><small>K</small></span></label>
+              <label>Poder calorífico superior <span class="field"><input name="pcs_mj_m3" type="number" inputmode="decimal" step="any" required><small>MJ/m³</small></span></label>
+              <label>Densidad relativa <span class="field"><input name="relative_density" type="number" inputmode="decimal" step="any" required></span></label>
+              <label>Viscosidad <span class="field"><input name="viscosity_cp" type="number" inputmode="decimal" step="any" required><small>cP</small></span></label>
+            </div>
+          </details>
+          <div class="actions">
+            <button id="calculate" type="submit" class="primary" disabled>Calcular escenario <span aria-hidden="true">→</span></button>
+            <p id="example-note" class="field-note" hidden>El ejemplo usa datos ficticios.</p>
+          </div>
+          <p id="error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="panel-header">
+          <h2 id="results-title">Resultados</h2>
+          <button id="download" class="secondary" type="button" disabled><span aria-hidden="true">↓</span> Descargar PDF</button>
+        </div>
+        <p id="status" class="status" role="status">Cargando el ejemplo inicial…</p>
+        <div id="result-content" hidden>
+          <div class="network" aria-label="Presiones calculadas de la red">
+            <div class="diagram-tracks" aria-hidden="true">
+              <div class="track"><span>Matriz</span></div><div class="track"><span>Ramal</span></div>
+            </div>
+            <div class="diagram-points">
+              <div><span class="node"></span><span class="point-label">Entrada</span><strong id="point-inlet"></strong></div>
+              <div><span class="node junction"></span><span class="point-label">Conexión</span><strong id="point-junction"></strong></div>
+              <div><span class="node"></span><span class="point-label">Salida</span><strong id="point-outlet"></strong></div>
+            </div>
+            <p class="diagram-caption">Presiones en bar absolutos</p>
+          </div>
+          <div class="velocity-summary" id="velocity-summary"></div>
+          <table class="metrics">
+            <thead><tr><th scope="col">Variable</th><th scope="col">Matriz</th><th scope="col">Ramal</th></tr></thead>
+            <tbody id="metrics-body"></tbody>
+          </table>
+        </div>
+        <aside class="scope">
+          <strong>Alcance del piloto</strong>
+          <p>Modelo para dos tramos antes del tren de gas. Adopta Y = 1 y omite la corrección por altura. El umbral ingresado sirve para comparar velocidades. El uso para diseño requiere validación técnica.</p>
+        </aside>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
