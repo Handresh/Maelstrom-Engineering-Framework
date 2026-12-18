@@ -1,5 +1,7 @@
 "use strict";
 
+import { createMemoryEditor, saveReport } from "./memory.js";
+
 const form = document.querySelector("#scenario-form");
 const loadDemo = document.querySelector("#load-demo");
 const submit = document.querySelector("#calculate");
@@ -10,6 +12,11 @@ const error = document.querySelector("#error");
 const content = document.querySelector("#result-content");
 const exampleNote = document.querySelector("#example-note");
 const properties = document.querySelector("#gas-properties");
+const calcPage = document.querySelector("#calculate-page");
+const memoryPage = document.querySelector("#memory-page");
+const calcNav = document.querySelector("#nav-calc");
+const memoryNav = document.querySelector("#nav-memory");
+const openMemory = document.querySelector("#open-memory");
 const isPages = document.documentElement.dataset.mode === "pages";
 const backend = isPages
   ? import("./pages.js")
@@ -31,13 +38,32 @@ const backend = isPages
       const response = await post("/api/tex", data);
       return response.blob();
     },
+    async source(data) {
+      const response = await post("/api/tex", data);
+      return response.text();
+    },
   });
+const memory = createMemoryEditor(async (data) => (await backend).source(data));
 let revision = 0;
 let lastResult = null;
 let downloading = false;
 
 function updateDownloads() {
   download.disabled = downloadTex.disabled = !lastResult || downloading;
+  openMemory.disabled = !lastResult;
+}
+
+function selectPage(showMemory) {
+  if (showMemory === !memoryPage.hidden) return;
+  calcPage.hidden = showMemory;
+  memoryPage.hidden = !showMemory;
+  const activeNav = showMemory ? memoryNav : calcNav;
+  const inactiveNav = showMemory ? calcNav : memoryNav;
+  activeNav.setAttribute("aria-current", "page");
+  inactiveNav.removeAttribute("aria-current");
+  memory.setVisible(showMemory);
+  document.querySelector(showMemory ? "#memory-title" : "#calculate-title").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function format(value, fractionDigits) {
@@ -55,6 +81,7 @@ function showError(message = "") {
 function invalidate(message) {
   revision += 1;
   lastResult = null;
+  memory.setScenario(null);
   content.hidden = true;
   updateDownloads();
   status.textContent = message;
@@ -128,6 +155,7 @@ async function calculate() {
     const result = await engine.calculate(data);
     if (current !== revision) return;
     lastResult = result;
+    memory.setScenario(result);
     render(result);
     updateDownloads();
   } catch (failure) {
@@ -166,6 +194,9 @@ form.addEventListener("submit", (event) => {
   calculate();
 });
 loadDemo.addEventListener("click", fillDemo);
+calcNav.addEventListener("click", () => selectPage(false));
+memoryNav.addEventListener("click", () => selectPage(true));
+openMemory.addEventListener("click", () => selectPage(true));
 
 async function downloadReport(format, button, busyText) {
   if (!lastResult || downloading) return;
@@ -179,14 +210,7 @@ async function downloadReport(format, button, busyText) {
     const engine = await backend;
     const blob = format === "tex" ? await engine.tex(snapshot.inputs) : await engine.report(snapshot.inputs);
     if (lastResult !== snapshot) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `memoria-gas-revision.${format}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    saveReport(blob, format);
   } catch (failure) {
     if (lastResult === snapshot) showError(failure.message);
   } finally {

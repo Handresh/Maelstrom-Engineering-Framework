@@ -13,8 +13,19 @@ from .report import render_tex
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    **{
+        f"/{name}": (name, "text/javascript; charset=utf-8")
+        for name in ("app.js", "memory.js", "memory-document.js", "pdf-preview.js",
+                     "latex.js", "latex-worker.js")
+    },
 }
+
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; "
+    "script-src 'self' 'wasm-unsafe-eval' https://esm.sh https://cdn.jsdelivr.net https://packages.siglum.org; "
+    "connect-src 'self' data: https://packages.siglum.org https://cdn.siglum.org https://cdn.jsdelivr.net; "
+    "worker-src 'self' blob:; font-src 'self' blob:"
+)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -24,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()

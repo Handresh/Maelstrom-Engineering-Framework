@@ -18,7 +18,15 @@ En macOS y Linux:
 python3 -m maelstrom
 ```
 
-Abre [la herramienta local](http://127.0.0.1:8000/). Cambia los datos de la matriz o el ramal, pulsa **Calcular escenario** y elige **Descargar .tex** o **Descargar PDF**. Para generar el PDF con el servidor local, instala `pdflatex` o `tectonic` y agrégalo al `PATH`. El `.tex` se puede descargar con Python solo y compilar con sus paquetes declarados en cualquier instalación compatible. Si el puerto está ocupado, añade `--port 8001` al comando de inicio. Usa `Ctrl+C` para detener el servidor.
+Abre [la herramienta local](http://127.0.0.1:8000/). Puedes calcular un escenario y editar la memoria desde el navegador, o descargar el PDF directamente con el servidor local si has instalado `pdflatex` o `tectonic` en el `PATH`. Si el puerto está ocupado, añade `--port 8001` al comando de inicio. Usa `Ctrl+C` para detener el servidor.
+
+## Editor de la memoria
+
+Después de calcular, usa **Abrir memoria** para personalizar el informe. El modo **Visual** permite editar el título, el subtítulo, la nota introductoria, el color y la alineación del encabezado. El modo **LaTeX** permite editar el archivo fuente. Ambos editan la misma memoria de la sesión.
+
+La vista previa compila después de una pausa breve y conserva el último PDF válido ante un error. Desde el editor se descarga el PDF actualizado o el código editable. La compilación del editor ocurre en el navegador, incluso al usar el servidor local. La primera vista previa requiere conexión para cargar TeX Live y el visor PDF.js.
+
+Al volver a **Cálculo** y recalcular, la memoria actualiza los bloques de datos y resultados. Conserva el texto y el diseño alrededor de esos bloques. Los comentarios MAELSTROM del código delimitan los bloques generados.
 
 ## Alcance técnico
 
@@ -33,6 +41,8 @@ El motor vive en `maelstrom/gas.py`, la plantilla en `maelstrom/memoria.tex` y l
 ## Pruebas
 
 Ejecuta `python -m unittest discover -s tests -v`. Las pruebas cubren un caso ficticio de referencia, entradas inválidas, un ramal sin solución física y el uso de la misma fuente por las rutas de descarga.
+
+Ejecuta `node --test tests/test_memory.mjs` con Node.js 22 o posterior para verificar la sincronización de la plantilla y el reemplazo de los bloques de cálculo.
 
 ## Publicación en GitHub Pages
 

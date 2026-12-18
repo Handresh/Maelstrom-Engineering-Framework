@@ -52,11 +52,14 @@ export function calculate(inputs) {
 }
 
 export async function tex(inputs) {
-  return new Blob([await send("tex", inputs)], { type: "application/x-tex;charset=utf-8" });
+  return new Blob([await source(inputs)], { type: "application/x-tex;charset=utf-8" });
+}
+
+export function source(inputs) {
+  return send("tex", inputs);
 }
 
 export async function report(inputs) {
-  const source = await send("tex", inputs);
   const { compile } = await import("./latex.js");
-  return compile(source);
+  return compile(await source(inputs));
 }

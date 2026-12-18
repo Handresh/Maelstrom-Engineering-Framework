@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123a31">
   <title>Cálculo de cañerías de gas · Maelstrom Engineering</title>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js" defer></script>
+  <script src="./app.js" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,8 +16,13 @@
     </div>
   </header>
   <main>
+    <nav class="work-nav" aria-label="Flujo de trabajo">
+      <button id="nav-calc" type="button" aria-current="page" aria-controls="calculate-page">Cálculo</button>
+      <button id="nav-memory" type="button" aria-controls="memory-page">Memoria</button>
+    </nav>
+    <section id="calculate-page" aria-labelledby="calculate-title">
     <div class="page-heading">
-      <h1>Cálculo de cañerías de gas</h1>
+      <h1 id="calculate-title" tabindex="-1">Cálculo de cañerías de gas</h1>
       <p>Calcula la presión, el caudal y la velocidad en una matriz y su ramal.</p>
     </div>
     <div class="workspace">
@@ -70,10 +75,7 @@
       <section class="panel results" aria-labelledby="results-title">
         <div class="panel-header">
           <h2 id="results-title">Resultados</h2>
-          <div class="report-actions">
-            <button id="download-tex" class="secondary" type="button" disabled>Descargar .tex</button>
-            <button id="download" class="secondary" type="button" disabled>Descargar PDF</button>
-          </div>
+          <button id="open-memory" class="secondary open-memory" type="button" disabled>Abrir memoria <span aria-hidden="true">→</span></button>
         </div>
         <p id="status" class="status" role="status">Cargando el ejemplo inicial…</p>
         <div id="result-content" hidden>
@@ -93,6 +95,10 @@
             <thead><tr><th scope="col">Variable</th><th scope="col">Matriz</th><th scope="col">Ramal</th></tr></thead>
             <tbody id="metrics-body"></tbody>
           </table>
+          <div class="report-actions quick-exports" aria-label="Descargas del escenario">
+            <button id="download-tex" class="button-link" type="button" disabled>Descargar .tex</button>
+            <button id="download" class="button-link" type="button" disabled>Descargar PDF</button>
+          </div>
         </div>
         <aside class="scope">
           <strong>Alcance del piloto</strong>
@@ -100,6 +106,78 @@
         </aside>
       </section>
     </div>
+    </section>
+
+    <section id="memory-page" aria-labelledby="memory-title" hidden>
+      <div class="page-heading memory-heading">
+        <div>
+          <h1 id="memory-title" tabindex="-1">Memoria de cálculo</h1>
+          <p id="memory-scenario" role="status">Calcula un escenario para preparar la memoria.</p>
+        </div>
+        <div class="report-actions" aria-label="Descargas de la memoria editada">
+          <button id="memory-download-tex" class="secondary" type="button" disabled>Descargar .tex</button>
+          <button id="memory-download-pdf" class="secondary pdf-export" type="button" disabled>Descargar PDF</button>
+        </div>
+      </div>
+      <div class="memory-workspace">
+        <section class="panel memory-editor" aria-labelledby="memory-editor-title">
+          <div class="panel-header">
+            <h2 id="memory-editor-title">Editor</h2>
+            <div class="mode-switch" aria-label="Modo de edición">
+              <button id="mode-visual" type="button" aria-pressed="true" aria-controls="memory-visual">Visual</button>
+              <button id="mode-latex" type="button" aria-pressed="false" aria-controls="memory-code">LaTeX</button>
+            </div>
+          </div>
+          <div id="memory-visual" class="memory-fields">
+            <label for="memory-doc-title">Título del informe</label>
+            <input id="memory-doc-title" data-field="title" type="text" maxlength="180" disabled>
+            <label for="memory-doc-subtitle">Subtítulo</label>
+            <input id="memory-doc-subtitle" data-field="subtitle" type="text" maxlength="220" disabled>
+            <label for="memory-doc-note">Nota introductoria</label>
+            <textarea id="memory-doc-note" data-field="note" maxlength="700" rows="4" disabled></textarea>
+            <div class="memory-style">
+              <label for="memory-doc-color">Color de acento
+                <input id="memory-doc-color" data-field="color" type="color" value="#0c6454" disabled>
+              </label>
+              <label for="memory-doc-layout">Encabezado
+                <select id="memory-doc-layout" data-field="layout" disabled>
+                  <option value="left">Alineado a la izquierda</option>
+                  <option value="center">Centrado</option>
+                </select>
+              </label>
+            </div>
+            <p id="memory-visual-note" class="field-note" hidden>Los campos con comandos personalizados se editan en el modo LaTeX.</p>
+          </div>
+          <div id="memory-code" class="memory-code" hidden>
+            <label for="memory-source">Código fuente (.tex)</label>
+            <p id="memory-source-help" class="field-note">Conserva los marcadores MAELSTROM para que los datos y resultados se actualicen al recalcular.</p>
+            <textarea id="memory-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="memory-source-help" disabled></textarea>
+          </div>
+          <p id="memory-editor-error" class="error" role="alert" hidden></p>
+        </section>
+        <section class="panel memory-preview" aria-labelledby="memory-preview-title">
+          <div class="panel-header">
+            <h2 id="memory-preview-title">Vista previa del PDF</h2>
+            <button id="memory-refresh" class="secondary" type="button" disabled>Actualizar vista</button>
+          </div>
+          <div class="preview-meta">
+            <p id="memory-preview-status" class="status" role="status">La vista previa aparecerá cuando haya un cálculo.</p>
+            <a id="memory-preview-link" class="button-link" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+          </div>
+          <p id="memory-compile-error" class="error" role="alert" hidden></p>
+          <div id="memory-page-controls" class="paper-controls" aria-label="Páginas del PDF" hidden>
+            <button id="memory-page-prev" class="secondary" type="button">Anterior</button>
+            <span id="memory-page-count" class="status" aria-live="polite"></span>
+            <button id="memory-page-next" class="secondary" type="button">Siguiente</button>
+          </div>
+          <div id="memory-paper" class="paper-stage">
+            <div id="memory-placeholder" class="paper-placeholder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div id="memory-pdf-render" class="paper-render"></div>
+            <p id="memory-preview-fallback" class="field-note" hidden>Usa «Abrir PDF» para ver el documento generado.</p>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
 </body>
 </html>

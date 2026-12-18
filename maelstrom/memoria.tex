@@ -10,6 +10,10 @@
 \definecolor{MaelstromInk}{HTML}{182620}
 \definecolor{MaelstromGreen}{HTML}{0C6454}
 \definecolor{MaelstromMuted}{HTML}{475A52}
+\newcommand{\MstmTitle}{Memoria de cálculo de cañerías de gas}
+\newcommand{\MstmSubtitle}{Demostración interna. Copia para revisión.}
+\newcommand{\MstmNote}{}
+\newcommand{\MstmCoverAlign}{\raggedright}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2.5pt}
 \setlength{\tabcolsep}{6pt}
@@ -18,11 +22,14 @@
 
 \begin{document}
 \color{MaelstromInk}
+{\MstmCoverAlign
 {\small\bfseries\color{MaelstromGreen} MAELSTROM ENGINEERING / PROTOTIPO DOCUMENTAL\par}
 \vspace{4pt}
-{\LARGE\bfseries Memoria de cálculo de cañerías de gas\par}
-{\small\color{MaelstromMuted} Demostración interna. Copia para revisión.\par}
+{\LARGE\bfseries \MstmTitle\par}
+{\small\color{MaelstromMuted} \MstmSubtitle\par}
 {\small\color{MaelstromMuted} Aplicación @@APP_VERSION@@ \quad Modelo @@MODEL_VERSION@@\par}
+{\small \MstmNote\par}
+}
 {\color{MaelstromGreen}\rule{\linewidth}{1pt}\par}
 \arrayrulecolor{MaelstromGreen}
 
@@ -31,7 +38,9 @@
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr}
 \textbf{Variable} & \textbf{Matriz} & \textbf{Ramal}\\
 \hline
+% MAELSTROM:RESULTADOS:INICIO
 @@RESULT_ROWS@@
+% MAELSTROM:RESULTADOS:FIN
 \end{tabular*}\par}
 
 \sectionlabel{Datos de entrada}
@@ -39,13 +48,17 @@
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl}
 \textbf{Parámetro} & \textbf{Valor} & \textbf{Unidad}\\
 \hline
+% MAELSTROM:ENTRADAS:INICIO
 @@INPUT_ROWS@@
+% MAELSTROM:ENTRADAS:FIN
 \end{tabular*}\par}
 
 \sectionlabel{Método y alcance}
 {\small
 En la matriz se calcula la presión de entrada y en el ramal la presión de salida. El modelo usa la presión en la conexión y las propiedades del gas para calcular el caudal y la velocidad.\par
+% MAELSTROM:CONEXION:INICIO
 Presión intermedia \(=@@INTERMEDIATE@@\) bar abs. \quad Factor \(C_r=@@RESISTANCE@@\).\par
+% MAELSTROM:CONEXION:FIN
 La velocidad se obtiene de \(V=1{,}25\,QT/(p_2D^2)\), con el caudal \(Q\), la temperatura \(T\), la presión de salida absoluta \(p_2\) y el diámetro interior \(D\).\par
 \vspace{3pt}
 \color{MaelstromMuted}
