@@ -9,6 +9,24 @@ const error = document.querySelector("#error");
 const content = document.querySelector("#result-content");
 const exampleNote = document.querySelector("#example-note");
 const properties = document.querySelector("#gas-properties");
+const isPages = document.documentElement.dataset.mode === "pages";
+const backend = isPages
+  ? import("./pages.js")
+  : Promise.resolve({
+    async demo() {
+      const response = await fetch("/api/demo");
+      if (!response.ok) throw new Error("El ejemplo no está disponible.");
+      return response.json();
+    },
+    async calculate(data) {
+      const response = await post("/api/calculate", data);
+      return response.json();
+    },
+    async report(data) {
+      const response = await post("/api/report", data);
+      return response.blob();
+    },
+  });
 let revision = 0;
 let lastResult = null;
 let downloading = false;
@@ -97,8 +115,8 @@ async function calculate() {
   const current = revision;
   const data = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
   try {
-    const response = await post("/api/calculate", data);
-    const result = await response.json();
+    const engine = await backend;
+    const result = await engine.calculate(data);
     if (current !== revision) return;
     lastResult = result;
     render(result);
@@ -111,12 +129,11 @@ async function calculate() {
 }
 
 async function fillDemo() {
-  invalidate("Cargando el ejemplo…");
+  invalidate(isPages ? "Cargando el motor de cálculo y el ejemplo…" : "Cargando el ejemplo…");
   const current = revision;
   try {
-    const response = await fetch("/api/demo");
-    if (!response.ok) throw new Error("El ejemplo no está disponible.");
-    const data = await response.json();
+    const engine = await backend;
+    const data = await engine.demo();
     if (current !== revision) return;
     for (const [name, value] of Object.entries(data)) {
       form.elements.namedItem(name).value = value;
@@ -149,8 +166,8 @@ download.addEventListener("click", async () => {
   download.textContent = "Generando PDF…";
   showError();
   try {
-    const response = await post("/api/report", snapshot.inputs);
-    const blob = await response.blob();
+    const engine = await backend;
+    const blob = await engine.report(snapshot.inputs);
     if (lastResult !== snapshot) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
