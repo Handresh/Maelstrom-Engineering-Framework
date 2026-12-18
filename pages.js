@@ -51,8 +51,12 @@ export function calculate(inputs) {
   return send("calculate", inputs);
 }
 
+export async function tex(inputs) {
+  return new Blob([await send("tex", inputs)], { type: "application/x-tex;charset=utf-8" });
+}
+
 export async function report(inputs) {
-  const base64 = await send("report", inputs);
-  const pdf = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-  return new Blob([pdf], { type: "application/pdf" });
+  const source = await send("tex", inputs);
+  const { compile } = await import("./latex.js");
+  return compile(source);
 }

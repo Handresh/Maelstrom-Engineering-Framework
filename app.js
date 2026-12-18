@@ -4,6 +4,7 @@ const form = document.querySelector("#scenario-form");
 const loadDemo = document.querySelector("#load-demo");
 const submit = document.querySelector("#calculate");
 const download = document.querySelector("#download");
+const downloadTex = document.querySelector("#download-tex");
 const status = document.querySelector("#status");
 const error = document.querySelector("#error");
 const content = document.querySelector("#result-content");
@@ -26,10 +27,18 @@ const backend = isPages
       const response = await post("/api/report", data);
       return response.blob();
     },
+    async tex(data) {
+      const response = await post("/api/tex", data);
+      return response.blob();
+    },
   });
 let revision = 0;
 let lastResult = null;
 let downloading = false;
+
+function updateDownloads() {
+  download.disabled = downloadTex.disabled = !lastResult || downloading;
+}
 
 function format(value, fractionDigits) {
   return value.toLocaleString("es-CL", {
@@ -47,7 +56,7 @@ function invalidate(message) {
   revision += 1;
   lastResult = null;
   content.hidden = true;
-  download.disabled = true;
+  updateDownloads();
   status.textContent = message;
   showError();
 }
@@ -120,7 +129,7 @@ async function calculate() {
     if (current !== revision) return;
     lastResult = result;
     render(result);
-    download.disabled = downloading;
+    updateDownloads();
   } catch (failure) {
     if (current !== revision) return;
     status.textContent = "Cálculo pendiente";
@@ -158,21 +167,22 @@ form.addEventListener("submit", (event) => {
 });
 loadDemo.addEventListener("click", fillDemo);
 
-download.addEventListener("click", async () => {
+async function downloadReport(format, button, busyText) {
   if (!lastResult || downloading) return;
   const snapshot = lastResult;
+  const label = button.textContent;
   downloading = true;
-  download.disabled = true;
-  download.textContent = "Generando PDF…";
+  updateDownloads();
+  button.textContent = busyText;
   showError();
   try {
     const engine = await backend;
-    const blob = await engine.report(snapshot.inputs);
+    const blob = format === "tex" ? await engine.tex(snapshot.inputs) : await engine.report(snapshot.inputs);
     if (lastResult !== snapshot) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "memoria-gas-revision.pdf";
+    link.download = `memoria-gas-revision.${format}`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -181,10 +191,13 @@ download.addEventListener("click", async () => {
     if (lastResult === snapshot) showError(failure.message);
   } finally {
     downloading = false;
-    download.textContent = "↓ Descargar PDF";
-    download.disabled = !lastResult;
+    button.textContent = label;
+    updateDownloads();
   }
-});
+}
+
+download.addEventListener("click", () => downloadReport("pdf", download, "Compilando LaTeX…"));
+downloadTex.addEventListener("click", () => downloadReport("tex", downloadTex, "Generando .tex…"));
 
 loadDemo.disabled = false;
 submit.disabled = false;

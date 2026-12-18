@@ -60,7 +60,8 @@ h1 { margin: 0; font-size: clamp(1.95rem, 4.2vw, 3.2rem); line-height: 1.08; fon
 .primary:hover:not(:disabled) { background: #104b3e; }
 .secondary { padding: 8px 12px; border: 1px solid #c2d7c9; background: #f7fbf7; color: var(--teal-dark); white-space: nowrap; }
 .secondary:hover:not(:disabled) { background: var(--mint); }
-.secondary span { margin-right: 3px; }
+.results .panel-header { flex-wrap: wrap; }
+.report-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 fieldset { min-width: 0; padding: 0; margin: 18px 0 0; border: 0; }
 legend { padding: 0; margin-bottom: 9px; font-size: 0.86rem; font-weight: 680; }
