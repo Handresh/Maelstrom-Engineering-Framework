@@ -26,6 +26,7 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self' data: https://packages.siglum.org https://cdn.siglum.org https://cdn.jsdelivr.net; "
     "worker-src 'self' blob:; font-src 'self' blob:"
 )
+LATEX_WORKER_POLICY = CONTENT_SECURITY_POLICY.replace("script-src 'self'", "script-src 'self' blob:", 1)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -35,7 +36,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        policy = LATEX_WORKER_POLICY if self.path == "/latex-worker.js" else CONTENT_SECURITY_POLICY
+        self.send_header("Content-Security-Policy", policy)
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
